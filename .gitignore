@@ -44,3 +44,9 @@ build/
 .env
 docs/entrega-academica/
 docs/informe-fuente/
+
+# NestJS
+/nestjs-api/node_modules/
+/nestjs-api/dist/
+/nestjs-api/coverage/
+/nestjs-api/*.tsbuildinfo
