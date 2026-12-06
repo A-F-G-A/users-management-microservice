@@ -1,0 +1,43 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: actividad-a1-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Define MYSQL_ROOT_PASSWORD en .env}
+      MYSQL_DATABASE: ${DB_DATABASE:?Define DB_DATABASE en .env}
+      MYSQL_USER: ${DB_USERNAME:?Define DB_USERNAME en .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+    ports:
+      - "3307:3306"
+    volumes:
+      - actividad_a1_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  api:
+    build:
+      context: .
+    container_name: actividad-a1-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_SSL: "false"
+    ports:
+      - "3000:3000"
+    command: ["node", "dist/main.js"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  actividad_a1_mysql_data:
